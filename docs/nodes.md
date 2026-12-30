@@ -26,3 +26,22 @@
 | :-- |
 | The TAK2WorldMap Node accepts Cot in any format and outputs Node-RED WorldMap ([RedMap](https://github.com/dceejay/RedMap)) JSON, ready for use by the Worldmap Node. |
 
+## Input and error handling
+
+Send one complete message per input. For TCP, reassemble split frames and
+separate concatenated frames upstream. Both nodes accept UTF-8 CoT XML
+(string or Buffer), compact CoT objects (`event._attributes`), TAK v1 JSON
+(`cotEvent`), and mesh or length-prefixed stream Buffers.
+
+The first `tak` output is compact CoT JSON for XML input, protobuf JSON for
+framed input, or XML for object input. Outputs two and three are always
+mesh and stream Buffers, respectively. Extra or repeated detail elements
+travel as XML fragments in `cotEvent.detail.xmlDetail`. A control-only
+frame can be reframed by `tak` but has no point for `tak2wm`.
+
+XML and binary messages are limited to 1 MiB, including any framing.
+Object inputs are checked for size and nesting before serialization.
+XML is limited to 64 levels and 32,768 elements, and DTDs are not supported.
+Invalid, incomplete or oversized inputs produce a catchable Node-RED error
+with the original message and no partial outputs. Connect a Catch node scoped
+to `tak` or `tak2wm` to handle these errors.

@@ -12,9 +12,10 @@
   "homepage": "https://github.com/snstac/node-red-contrib-tak",
   "dependencies": {
     "@vidterra/tak.js": "0.0.8",
-    "node-fetch": "^2.7.0",
+    "protobufjs": "^8.8.1",
+    "saxes": "^6.0.0",
     "varint": "^6.0.0",
-    "xml2js": "^0.6.2"
+    "xmlbuilder": "^15.1.1"
   },
   "peerDependencies": {
     "node-red": ">=2.0.0"
@@ -45,21 +46,23 @@
     "node": ">=12.0.0"
   },
   "devDependencies": {
-    "chai": "^4.5.0",
-    "eslint": "^8.37.0",
-    "eslint-config-google": "^0.14.0",
+    "@eslint/js": "^10.0.1",
+    "@jslint-org/jslint": "2026.11.29",
+    "eslint": "~10.9.0",
+    "globals": "^17.15.1",
     "jshint": "^2.13.6",
-    "jslint": "^0.12.1",
-    "mocha": "^10.2.0",
-    "node-red": "^2.0.0",
-    "node-red-dev": "^0.1.5",
-    "node-red-node-test-helper": "^0.3.0",
-    "nyc": "^15.1.0",
-    "prettier": "^2.8.7",
-    "should": "^13.2.3"
+    "mocha": "^11.8.2",
+    "node-red": "4.1.17",
+    "node-red-node-test-helper": "^0.3.6",
+    "nyc": "^18.0.0",
+    "prettier": "^2.8.7"
   },
   "scripts": {
     "start": "node-red",
-    "test": "nyc mocha --exit 'test/**spec.js'"
+    "lint": "npm run jshint && npm run eslint && npm run jslint",
+    "jshint": "jshint tak/*.js",
+    "eslint": "eslint --max-warnings 0 tak test scripts",
+    "jslint": "node scripts/jslint.js",
+    "test": "nyc mocha --forbid-pending --forbid-only --fail-zero \"test/**/*spec.js\""
   }
 }

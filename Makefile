@@ -17,16 +17,9 @@ install:
 publish:
 	npm publish
 
-lint: jshint eslint jslint
-
-jshint:
-	jshint tak/*.js
-
-eslint:
-	eslint tak/*.js
-
-jslint:
-	jslint tak/*.js
+.PHONY: lint jshint eslint jslint
+lint jshint eslint jslint:
+	npm run $@
 
 prettier:
 	npx prettier --write .
