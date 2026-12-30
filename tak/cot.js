@@ -16,79 +16,29 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-/* jslint node: true */
-/* jslint white: true */
+"use strict";
 
 const { handlePayload } = require("./cotLib");
+const onInput = require("./input");
 
-const makeTAKNode = (RED) => {
-  function tak(config) {
-    // ignore 80002
+module.exports = function (RED) {
+  function Tak(config) {
     RED.nodes.createNode(this, config);
-    this.attrkey = config.attr || "_attributes";
-    this.charkey = config.chr;
-    this.property = config.property || "payload";
-
-    let node = this;
-
-    node.on("input", (msg) => {
-      node.status({ fill: "green", shape: "dot", text: "Receiving" });
-      let newMsg = [];
-
-      let value = RED.util.getMessageProperty(msg, node.property);
-      let payload = handlePayload(value);
-
-      if (typeof payload === "undefined" || payload === null) {
-        node.error({ message: "Undefined or null payload." });
-        return;
+    const property = config.property || "payload";
+    onInput(this, function (msg) {
+      const result = handlePayload(RED.util.getMessageProperty(msg, property));
+      if (result.error) {
+        throw result.error;
       }
-
-      let error = payload.error;
-      if (typeof error !== "undefined" && error !== null) {
-        node.error(error);
-      } else {
-        let payloads = payload.payload;
-        let plsType = typeof payloads;
-
-        let plSize = 3;
-        if (plsType === "object" && payloads.length === plSize) {
-          for (let i = 0; i < plSize; i++) {
-            let pl = payloads[i];
-
-            if (pl !== undefined && pl !== null) {
-              node.status({
-                fill: "blue",
-                shape: "dot",
-                text: `Proc: ${i + 1} of ${plSize}`,
-              });
-              let takFormat = pl.TAKFormat;
-              let plErr = pl.error || error;
-              let plPl = pl.payload;
-              delete pl.TAKFormat;
-              delete pl.error;
-              delete pl.payload;
-
-              newMsg[i] = {
-                payload: plPl,
-                _session: msg._session,
-                error: plErr,
-                TAKFormat: takFormat,
-              };
-            } else {
-              node.error({ message: `Empty payload ${i + 1} of ${plSize}.` });
-            }
-          }
-        } else {
-          node.error({
-            message: `Not a valid payload: type=${plsType} len=${payloads.length}`,
-          });
-        }
-      }
-      node.send(newMsg);
-      // node.status({ fill: "blue", shape: "ring", text: "Idle" });
+      return result.payload.map(function (output) {
+        return {
+          payload: output.payload,
+          _session: msg._session,
+          error: output.error,
+          TAKFormat: output.TAKFormat
+        };
+      });
     });
   }
-  RED.nodes.registerType("tak", tak);
+  RED.nodes.registerType("tak", Tak);
 };
-
-module.exports = makeTAKNode;
